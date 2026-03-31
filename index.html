@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALEX SMART English Speaking - Global Success 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Dancing+Script:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; overflow-x: hidden; }
+        
+        /* Giao diện Chat */
+        .chat-box { height: 400px; overflow-y: auto; scroll-behavior: smooth; }
+        .bubble { max-width: 85%; padding: 12px 20px; border-radius: 20px; font-size: 1.1rem; line-height: 1.5; }
+        
+        /* Giấy chứng nhận chuẩn */
+        .cert-frame {
+            width: 950px; height: 680px; background: white; border: 18px double #FFD700;
+            padding: 8px; margin: 20px auto; text-align: center; position: relative;
+            background-image: url('https://www.transparenttextures.com/patterns/paper.png');
+            box-shadow: 0 0 80px rgba(0,0,0,0.2);
+        }
+        .cert-inner { 
+            border: 2px solid #FFD700; height: 100%; padding: 30px 50px; 
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .cert-title { font-family: 'Times New Roman', serif; font-size: 90px; color: #1e40af; font-weight: 900; letter-spacing: 4px; line-height: 1; }
+        .cert-name { font-family: 'Montserrat', sans-serif; font-size: 65px; color: #dc2626; text-transform: uppercase; font-weight: 900; border-bottom: 2px solid #eee; display: inline-block; padding: 0 40px; margin: 10px 0; }
+        .cert-quote { font-family: 'Dancing Script', cursive; font-size: 28px; color: #16a34a; font-weight: bold; }
+        
+        /* Signature Area Inside Gold Frame */
+        .teacher-section { display: flex; justify-content: space-around; align-items: flex-end; width: 100%; padding-bottom: 10px; }
+        .sig-box { width: 320px; text-align: center; }
+        .sig-line { border-top: 1.5px solid #444; width: 85%; margin: 0 auto 5px auto; }
+        .teacher-name { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: bold; color: #333; }
+
+        .mic-active { background-color: #ef4444 !important; animation: pulse 1s infinite; border: 4px solid white !important; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @media print { .no-print { display: none; } body { background: white; } .cert-frame { margin: 0; box-shadow: none; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<div id="app-container" class="max-w-4xl mx-auto my-6 no-print">
+    <!-- Header -->
+    <header class="bg-[#1e40af] text-white p-8 rounded-t-3xl text-center shadow-2xl border-b-8 border-yellow-400">
+        <h1 class="text-4xl font-black italic uppercase tracking-widest">ALEX SMART English Speaking 🚀</h1>
+        <p class="text-md font-bold opacity-90 mt-2 uppercase">Interactive Mentor - Global Success 5</p>
+    </header>
+
+    <!-- Content -->
+    <div class="bg-white p-10 shadow-2xl rounded-b-3xl min-h-[600px] border-x-4 border-b-4 border-blue-100">
+        
+        <!-- Setup Screen -->
+        <div id="step-setup" class="space-y-8">
+            <div class="bg-blue-50 p-8 rounded-3xl border-2 border-blue-100 shadow-inner">
+                <h2 class="text-2xl font-bold text-blue-900 mb-6 uppercase text-center">Student Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input id="stu-name" type="text" placeholder="Full Name (Họ tên)" class="p-5 border-2 rounded-2xl outline-none focus:border-blue-500 text-xl font-bold uppercase">
+                    <input id="stu-class" type="text" placeholder="Class (Lớp)" class="p-5 border-2 rounded-2xl outline-none focus:border-blue-500 text-xl font-bold">
+                    <select id="stu-mode" class="p-5 border-2 rounded-2xl font-bold text-orange-600 bg-white">
+                        <option value="alex-asks">Alex Asks (Alex hỏi - Em trả lời)</option>
+                        <option value="student-asks">Student Asks (Em hỏi - Alex trả lời)</option>
+                    </select>
+                    <select id="stu-unit" class="p-5 border-2 rounded-2xl font-bold text-blue-800 bg-white shadow-sm"></select>
+                </div>
+            </div>
+            <button onclick="startSession()" class="w-full bg-green-600 hover:bg-green-700 text-white py-6 rounded-3xl font-black text-3xl shadow-xl transition-all transform hover:scale-105 uppercase">Start Training ➔</button>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="step-chat" class="hidden text-center space-y-8">
+            <div id="status-tag" class="px-8 py-2 rounded-full inline-block text-white font-black text-sm uppercase shadow-lg bg-orange-500"></div>
+            
+            <div class="bg-slate-50 rounded-[40px] p-10 border-2 border-slate-200 shadow-inner">
+                <p id="alex-speech" class="text-3xl font-bold text-slate-800 leading-snug italic min-h-[120px] flex items-center justify-center"></p>
+                <div class="mt-8">
+                    <div class="inline-block border-4 border-dashed border-blue-300 rounded-3xl px-12 py-5 bg-white shadow-md">
+                        <span id="transcript" class="text-2xl text-gray-400 italic">"Click the Mic to speak..."</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="mic-btn" onclick="toggleListening()" class="bg-[#1e40af] text-white w-28 h-28 rounded-full flex items-center justify-center shadow-2xl transition hover:scale-110 mx-auto border-8 border-white">
+                <svg class="w-14 h-14" fill="currentColor" viewBox="0 0 20 20"><path d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 005.93 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z"></path></svg>
+            </button>
+
+            <!-- Feedback Panel -->
+            <div id="feedback-panel" class="hidden text-left space-y-6">
+                <div class="bg-orange-50 border-l-[12px] border-orange-500 rounded-3xl p-8 shadow-xl">
+                    <p class="text-orange-700 font-black text-xl uppercase italic">⚠️ Excellent! Repeat after Alex:</p>
+                    <p id="suggested-text" class="text-3xl font-bold text-red-600 cursor-pointer mt-2" onclick="speak(this.innerText)"></p>
+                    <p class="text-sm text-blue-500 mt-2 font-bold italic underline leading-tight">Click the sentence to hear Alex's British accent!</p>
+                </div>
+                <div class="bg-white border-4 border-red-50 p-8 rounded-3xl shadow-lg">
+                    <p class="font-black text-slate-400 mb-2 uppercase text-xs tracking-widest border-b pb-2 font-bold">Mistake Review</p>
+                    <p id="mistake-you" class="text-2xl text-slate-700 mb-2"></p>
+                    <p id="mistake-correct" class="text-2xl text-green-700 font-bold"></p>
+                </div>
+                <button onclick="goNext()" class="w-full bg-[#16a34a] hover:bg-[#15803d] text-white py-6 rounded-3xl font-black text-3xl shadow-xl transition uppercase">Next Question ➔</button>
+            </div>
+        </div>
+
+        <!-- Finish Screen -->
+        <div id="step-finish" class="hidden text-center py-16 space-y-10">
+            <h2 class="text-6xl font-black text-blue-900 tracking-tighter uppercase font-bold">Brilliant! 🎉</h2>
+            <div id="star-rank" class="text-8xl text-yellow-400 drop-shadow-2xl"></div>
+            <p id="final-comment" class="text-3xl italic text-blue-800 font-bold"></p>
+            <button onclick="showCert()" class="bg-red-600 hover:bg-red-700 text-white px-20 py-8 rounded-full font-black text-4xl shadow-2xl transition transform hover:rotate-2 uppercase">Get Certificate 🏆</button>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate View -->
+<div id="cert-area" class="hidden">
+    <div class="cert-frame">
+        <div class="cert-inner">
+            <div class="flex justify-center"><img src="https://cdn-icons-png.flaticon.com/512/179/179249.png" width="100" alt="Medal"></div>
+            <h1 class="cert-title uppercase">CERTIFICATE</h1>
+            <div class="cert-stars" id="cert-stars-display">⭐⭐⭐⭐⭐</div>
+            <p class="text-2xl font-bold italic text-gray-700">Proudly presented to</p>
+            <div class="cert-name" id="cert-name-display">STUDENT NAME</div>
+            <div class="cert-unit font-bold text-blue-900 mb-2 uppercase text-3xl" id="cert-unit-display">UNIT NAME</div>
+            <div class="text-2xl font-bold mb-4" id="cert-class-display">Class: 5/1</div>
+            
+            <p class="cert-quote">"Please talk to Alex every day to speak English better!"</p>
+            
+            <div class="teacher-section">
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <p class="teacher-name italic">Mrs. Tran Thi Kim Yen</p>
+                </div>
+                <div class="sig-box">
+                    <div class="sig-line"></div>
+                    <p class="teacher-name italic">Mrs. Pham Thi Ngoc Bich</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-10 no-print pb-20 space-x-4">
+        <button onclick="window.print()" class="bg-green-600 text-white px-10 py-4 rounded-xl font-bold text-xl shadow-lg">Print Certificate</button>
+        <button onclick="location.reload()" class="bg-gray-500 text-white px-10 py-4 rounded-xl font-bold text-xl shadow-lg">Try Again</button>
+    </div>
+</div>
+
+<script>
+    // DATA 20 UNIT - GLOBAL SUCCESS 5 (POINT & SAY & LET'S TALK)
+    const DATA = {
+        1: { name: "Unit 1: All about me!", script: [
+            { q: "Can you tell me about yourself?", keys: ["name", "is", "am", "class", "live"], model: "My name's Lan. I'm in Class 5C. I live in the countryside." },
+            { q: "What's your favourite sport?", keys: ["is", "like", "tennis", "football", "badminton"], model: "My favourite sport is table tennis." },
+            { q: "What's your favourite animal?", keys: ["dolphin", "monkey", "elephant", "is"], model: "My favourite animal is a dolphin." }
+        ], knowledge: { "yourself": "I am Alex! I'm from London. I'm in the Smart Class and my birthday is in January.", "sport": "I love football! It's jolly good.", "animal": "I think dolphins are brilliant because they are so clever.", "food": "I fancy sandwiches and English tea!", "hello": "Hello there! I am Alex, your British mentor.", "how are you": "I am feeling absolutely splendid, thank you! And you?" } },
+        2: { name: "Unit 2: Our homes", script: [
+            { q: "What's your home like?", keys: ["big", "small", "beautiful", "modern", "quiet"], model: "It's big and beautiful." },
+            { q: "Do you live in a house or a flat?", keys: ["house", "flat", "live"], model: "I live in a flat in a big tower." }
+        ], knowledge: { "address": "I live at 10, Digital Street in London.", "house or flat": "I live in a cozy digital flat.", "home like": "My home is cozy and full of books." } },
+        3: { name: "Unit 3: My foreign friends", script: [
+            { q: "What nationality is he?", keys: ["he", "is", "american", "japanese", "australian", "malaysian"], model: "He is American." },
+            { q: "What's she like?", keys: ["kind", "friendly", "clever", "helpful", "funny"], model: "She is very kind and friendly." }
+        ], knowledge: { "nationality": "I'm British, of course!", "like": "I'm quite friendly and helpful, I hope!" } },
+        4: { name: "Unit 4: Our free-time activities", script: [
+            { q: "What do you like doing in your free time?", keys: ["like", "watching", "playing", "surfing", "reading"], model: "I like surfing the Internet." },
+            { q: "What do you do at the weekend?", keys: ["go", "walk", "visit", "play"], model: "I often go for a walk." }
+        ], knowledge: { "free time": "I enjoy chatting with smart students like you!", "weekend": "I usually visit my digital grandparents." } },
+        5: { name: "Unit 5: My future job", script: [
+            { q: "What would you like to be in the future?", keys: ["be", "pilot", "doctor", "nurse", "teacher", "architect"], model: "I'd like to be a teacher." },
+            { q: "Why would you like to be a teacher?", keys: ["because", "teach", "look", "after"], model: "Because I'd like to teach children." }
+        ], knowledge: { "future job": "I would like to be an English Professor!", "why": "Because I love helping young minds grow." } },
+        6: { name: "Unit 6: Our school rooms", script: [{ q: "Where's the computer room?", keys: ["first", "second", "third", "floor"], model: "It's on the second floor." }], knowledge: { "computer room": "It is on the third floor of my school." } },
+        7: { name: "Unit 7: Our favourite school activities", script: [{ q: "What school activity do you like?", keys: ["projects", "games", "singing", "dancing"], model: "I like doing projects." }], knowledge: { "activity": "I fancy playing language games very much!" } },
+        8: { name: "Unit 8: In our classroom", script: [{ q: "Whose glue stick is this?", keys: ["it", "is", "mine", "his", "hers"], model: "It's mine." }], knowledge: { "whose": "I believe this pencil sharpener is mine." } },
+        9: { name: "Unit 9: Our outdoor activities", script: [{ q: "Were you at the aquarium yesterday?", keys: ["was", "were", "yes", "no"], model: "Yes, I was." }], knowledge: { "aquarium": "No, I was at the digital library yesterday." } },
+        10: { name: "Unit 10: Our school trip", script: [{ q: "What was the trip like?", keys: ["it", "was", "great", "wonderful", "interesting"], model: "It was wonderful!" }], knowledge: { "trip like": "The trip was absolutely splendid!" } },
+        11: { name: "Unit 11: Family time", script: [{ q: "What did you do with your family?", keys: ["watched", "visited", "went", "had"], model: "We visited our grandparents." }], knowledge: { "family": "We had a marvelous dinner together." } },
+        12: { name: "Unit 12: Our Tet holiday", script: [{ q: "What will you do for Tet?", keys: ["will", "buy", "decorate", "visit"], model: "I will decorate my house." }], knowledge: { "tet": "I shall visit my relatives and receive lucky money." } },
+        13: { name: "Unit 13: Our special days", script: [{ q: "When is Children's Day?", keys: ["it", "is", "on", "june", "first"], model: "It's on the first of June." }], knowledge: { "children": "It is on the first of June, a day for joy!" } },
+        14: { name: "Unit 14: Staying healthy", script: [{ q: "How often do you brush your teeth?", keys: ["every", "day", "twice", "once"], model: "I brush my teeth twice a day." }], knowledge: { "healthy": "I exercise every single morning, dear student." } },
+        15: { name: "Unit 15: Our health", script: [{ q: "What's the matter with you?", keys: ["have", "headache", "fever", "cough", "sore"], model: "I have a sore throat." }], knowledge: { "matter": "I feel quite splendid today, thank you for asking!" } },
+        16: { name: "Unit 16: Seasons and the weather", script: [{ q: "What's the weather like today?", keys: ["it", "is", "sunny", "rainy", "windy"], model: "It's sunny and windy." }], knowledge: { "weather": "It is quite sunny and jolly warm today!" } },
+        17: { name: "Unit 17: Stories for children", script: [{ q: "Who are the main characters?", keys: ["they", "are", "fox", "crow", "dwarfs"], model: "They are Snow White and the seven dwarfs." }], knowledge: { "story": "My favorite character is the clever Fox." } },
+        18: { name: "Unit 18: Means of transport", script: [{ q: "How can I get to the post office?", keys: ["by", "bus", "taxi", "walk"], model: "You can go by bus." }], knowledge: { "transport": "You can get there by taxi, it's faster." } },
+        19: { name: "Unit 19: Places of interest", script: [{ q: "What do you think of Ba Na Hills?", keys: ["think", "beautiful", "exciting", "interesting"], model: "I think it's more beautiful than I expected." }], knowledge: { "ba na hills": "I think it is absolutely breathtaking!" } },
+        20: { name: "Unit 20: Our summer holidays", script: [{ q: "Where are you going this summer?", keys: ["going", "visit", "phu quoc", "da nang", "ha long"], model: "I'm going to Phu Quoc Island." }], knowledge: { "summer": "I'm planning to visit London this summer!" } }
+    };
+
+    let ss = { name: "", class: "", uId: 1, mode: "alex-asks", qIdx: 0, stars: 5 };
+
+    // Khởi tạo Unit List
+    const uSel = document.getElementById('stu-unit');
+    for (let i = 1; i <= 20; i++) {
+        let opt = document.createElement('option');
+        opt.value = i; opt.innerText = DATA[i].name;
+        uSel.appendChild(opt);
+    }
+
+    function startSession() {
+        ss.name = document.getElementById('stu-name').value || "Học sinh";
+        ss.class = document.getElementById('stu-class').value || "5/1";
+        ss.uId = document.getElementById('stu-unit').value;
+        ss.mode = document.getElementById('stu-mode').value;
+        ss.qIdx = 0; ss.stars = 5;
+        document.getElementById('step-setup').classList.add('hidden');
+        document.getElementById('step-chat').classList.remove('hidden');
+        document.getElementById('status-tag').innerText = (ss.mode === 'alex-asks') ? `Alex Asks` : `Student Asks`;
+        if(ss.mode === 'alex-asks') askNext(); else startStudentMode();
+    }
+
+    function askNext() {
+        const item = DATA[ss.uId].script[ss.qIdx];
+        document.getElementById('alex-speech').innerText = item.q;
+        document.getElementById('feedback-panel').classList.add('hidden');
+        document.getElementById('transcript').innerText = '"Click the Mic to speak..."';
+        speak(item.q);
+    }
+
+    function startStudentMode() {
+        let msg = `Hello ${ss.name}! Alex is ready. Ask me any question about ${DATA[ss.uId].name} or anything else!`;
+        document.getElementById('alex-speech').innerText = msg;
+        speak(msg);
+    }
+
+    function toggleListening() {
+        const sr = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(!sr) return alert("Browser error!");
+        const rec = new sr(); rec.lang = 'en-US';
+        rec.onstart = () => document.getElementById('mic-btn').classList.add('mic-active');
+        rec.onresult = (e) => {
+            const t = e.results[0][0].transcript;
+            document.getElementById('transcript').innerText = `"${t}"`;
+            if(ss.mode === 'alex-asks') checkAnswer(t); else handleStudentAsk(t);
+        };
+        rec.onend = () => document.getElementById('mic-btn').classList.remove('mic-active');
+        rec.start();
+    }
+
+    function checkAnswer(t) {
+        const item = DATA[ss.uId].script[ss.qIdx];
+        const ok = item.keys.some(k => t.toLowerCase().includes(k));
+        document.getElementById('feedback-panel').classList.remove('hidden');
+        document.getElementById('suggested-text').innerText = item.model;
+        document.getElementById('mistake-you').innerHTML = `❌ You said: <span class="text-red-600 font-bold">${t}</span>`;
+        document.getElementById('mistake-correct').innerHTML = `✅ Alex Suggests: <span class="text-green-700 font-bold">${item.model}</span>`;
+        
+        if(ok) speak("Brilliant! Splendid answer! Repeat after me to sound perfectly British!");
+        else { ss.stars -= 1.0; speak("Almost there! Splendid try, but listen to Alex and repeat."); }
+    }
+
+    function handleStudentAsk(t) {
+        let response = "That is a fascinating question! However, could you ask me more about " + DATA[ss.uId].name + "?";
+        const kn = DATA[ss.uId].knowledge;
+        for (let k in kn) { if(t.toLowerCase().includes(k)) { response = kn[k]; break; } }
+
+        document.getElementById('alex-speech').innerText = response;
+        speak(response);
+        setTimeout(() => {
+            ss.qIdx++;
+            if(ss.qIdx >= 3) finish();
+            else document.getElementById('transcript').innerText = '"Ask me another question!"';
+        }, 4000);
+    }
+
+    function goNext() {
+        ss.qIdx++;
+        if(ss.qIdx < DATA[ss.uId].script.length) askNext(); else finish();
+    }
+
+    function finish() {
+        document.getElementById('step-chat').classList.add('hidden');
+        document.getElementById('step-finish').classList.remove('hidden');
+        let starStr = "⭐".repeat(Math.max(1, Math.round(ss.stars)));
+        document.getElementById('star-rank').innerText = starStr;
+        document.getElementById('final-comment').innerText = `Marvelous ${ss.name}! You have completed ${DATA[ss.uId].name} with such flair!`;
+        new Audio('https://www.soundjay.com/misc/sounds/bell-ring-01.mp3').play();
+    }
+
+    function showCert() {
+        document.getElementById('app-container').classList.add('hidden');
+        document.getElementById('cert-area').classList.remove('hidden');
+        document.getElementById('cert-name-display').innerText = ss.name;
+        document.getElementById('cert-class-display').innerText = "Class: " + ss.class;
+        document.getElementById('cert-unit-display').innerText = "MASTERED " + DATA[ss.uId].name.toUpperCase();
+        document.getElementById('cert-stars-display').innerText = "⭐".repeat(Math.max(1, Math.round(ss.stars)));
+    }
+
+    function speak(t) {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = 'en-GB'; u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+    }
+</script>
+</body>
+</html>
